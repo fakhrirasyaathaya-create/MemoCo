@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>Komunitas Kita</title>
+<style>
+:root{--utama:#075e54}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;font-family:sans-serif;background:#ece5dd;color:#222}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+.avatar{width:40px;height:40px;border-radius:50%;background:#075e54 center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+input[type=email],input[type=text],select,textarea{width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff}
+textarea{resize:vertical;min-height:80px}
+.btn{display:block;width:100%;padding:12px;border-radius:24px;border:1px solid #ccc;background:#fff;margin-top:10px}
+.btn.utama{background:var(--utama);color:#fff;border-color:var(--utama)}
+
+/* Login */
+#login{position:absolute;inset:0;display:flex;padding:20px;background:#f0f4f9;overflow-y:auto;overscroll-behavior:contain}
+.kartu{background:#fff;border-radius:28px;padding:36px 28px 28px;width:100%;max-width:420px;margin:auto}
+.logo{width:48px;height:48px;border-radius:50%;background:var(--utama);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+.kartu h1{margin:16px 0 8px;font-size:24px;font-weight:400;color:#1f1f1f}
+.kartu p{margin:0;color:#444746;font-size:16px}
+.kolom{position:relative;margin-top:28px}
+#login .kolom input{width:100%;height:56px;padding:0 14px;border:1px solid #747775;border-radius:4px;font-size:16px;outline:none;background:#fff}
+.kolom label{position:absolute;left:10px;top:17px;padding:0 4px;background:#fff;color:#5f6368;font-size:16px;pointer-events:none;transition:.15s}
+.kolom input:focus+label,.kolom input:not(:placeholder-shown)+label{top:-9px;font-size:12px}
+#login .kolom input:focus{border:2px solid var(--utama);padding:0 13px}
+.kolom input:focus+label{color:var(--utama)}
+#login .kolom input.salah{border-color:#b3261e}
+.galat{display:none;color:#b3261e;font-size:12px;margin:6px 14px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #747775;border-radius:20px;padding:4px 12px 4px 4px;margin-top:16px;font-size:14px;max-width:100%}
+.chip .avatar{width:24px;height:24px;font-size:12px}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aksi{display:flex;justify-content:space-between;align-items:center;margin-top:36px}
+.teksBtn{background:none;border:0;color:var(--utama);font-weight:bold;padding:10px 12px;border-radius:20px}
+.isiBtn{background:var(--utama);color:#fff;border:0;border-radius:20px;padding:10px 24px;font-weight:bold}
+.info{font-size:12px;background:#fff8e1;border-radius:8px;padding:8px;margin-top:20px;color:#6a5600}
+.tanpaJs{background:#fdecea;color:#8a1c14;border-radius:8px;padding:10px;margin-bottom:16px;font-size:14px}
+
+/* Aplikasi */
+#app{position:absolute;inset:0;display:flex;flex-direction:column}
+header{flex-shrink:0;background:var(--utama);color:#fff;padding:8px 12px;display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .avatar{width:36px;height:36px;font-size:16px}
+.bulat{width:40px;height:40px;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:18px;padding:0;flex-shrink:0}
+#btnAkun{border:2px solid #fff;padding:0}
+.isiPanel,#board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px}
+.post{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002}
+.post h3{margin:0 0 6px;font-size:15px}
+.post p{margin:0;font-size:14px;color:#444}
+
+/* Menu geser akun */
+#lapisan{position:fixed;inset:0;background:#0007;opacity:0;pointer-events:none;transition:.25s;z-index:10}
+#lapisan.buka{opacity:1;pointer-events:auto}
+#laci{position:fixed;top:0;right:0;bottom:0;width:min(88vw,360px);background:#fff;transform:translateX(100%);transition:transform .25s;z-index:11;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#laci.buka{transform:none}
+.laciAtas{display:flex;align-items:center;gap:12px;padding:16px;background:var(--utama);color:#fff}
+.laciAtas .avatar{width:64px;height:64px;font-size:26px;border:2px solid #fff}
+.laciAtas b{display:block;font-size:17px}
+.laciAtas small{opacity:.85;word-break:break-all}
+.laciAtas .tutup{margin-left:auto;background:none;border:0;color:#fff;font-size:22px;align-self:flex-start}
+.bagian{padding:14px 16px;border-bottom:1px solid #eee}
+.bagian h3{margin:0 0 10px;font-size:14px;color:#555;display:flex;align-items:center;justify-content:space-between}
+.bagian label{display:block;font-size:12px;color:#666;margin:10px 0 4px}
+.kecil{background:#eee;border:0;border-radius:8px;padding:6px 10px;font-size:13px}
+.akunItem{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;width:100%;border:0;background:none;text-align:left}
+.akunItem.aktif{background:#e7f5f2}
+.akunItem .avatar{width:34px;height:34px;font-size:14px}
+#daftarStatus{max-height:230px;overflow-y:auto;overscroll-behavior:contain}
+.bar{padding:12px 14px;border-radius:10px;color:#fff;margin-bottom:8px;font-weight:bold}
+.kosong{color:#888;font-size:13px;margin:0}
+.catatan{font-size:11px;color:#888;margin:6px 0 0}
+#barisTambah{display:flex;gap:6px;margin-top:8px}
+#barisTambah input{flex:1;min-width:0}
+
+/* Panel geser (Komunitas) */
+.panel{position:fixed;inset:0;background:#ece5dd;z-index:15;display:flex;flex-direction:column;transform:translateX(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.panel.buka{transform:none;visibility:visible;transition:transform .25s}
+.komItem{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:0;border-radius:12px;padding:12px;margin-bottom:10px;text-align:left;box-shadow:0 1px 3px #0002}
+.komItem .avatar{width:52px;height:52px;font-size:22px}
+.komItem b{display:block;font-size:16px}
+.komItem small{display:block;color:#666;margin-top:2px}
+.detInfo{background:#fff;padding:10px 14px;font-size:13px;color:#555;flex-shrink:0}
+.tab{display:flex;background:#fff;border-bottom:1px solid #ddd;flex-shrink:0}
+.tab button{flex:1;padding:12px;border:0;background:none;font-weight:bold;color:#666;border-bottom:3px solid transparent}
+.tab button.aktif{color:var(--utama);border-bottom-color:var(--utama)}
+.chatWrap{flex:1;min-height:0;display:flex;flex-direction:column}
+#pesanChat{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column}
+.gel{max-width:80%;padding:7px 10px;border-radius:10px;margin-bottom:6px;background:#fff;align-self:flex-start;overflow-wrap:anywhere;font-size:14px}
+.gel.aku{background:#dcf8c6;align-self:flex-end}
+.gel .pengirim{display:block;font-size:11px;font-weight:bold;color:var(--utama)}
+.gel .jam{display:block;font-size:10px;color:#888;text-align:right;margin-top:2px}
+#formChat{display:flex;gap:6px;padding:8px;background:#f0f0f0;flex-shrink:0}
+#formChat input{flex:1;min-width:0;padding:10px 14px;border-radius:20px;border:1px solid #ccc;font:inherit;background:#fff}
+
+/* Layar penuh */
+#penuh{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column}
+#penuh header{background:var(--utama)}
+#penuhIsi{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px}
+#penuhIsi .bar{font-size:18px;padding:18px}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90vw;text-align:center}
+#toast.tampil{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- HALAMAN LOGIN -->
+<div id="login">
+  <div class="kartu">
+    <noscript><div class="tanpaJs">Halaman ini belum berjalan. Buka lewat tombol ▶ di Acode atau lewat browser, bukan lewat pratinjau file.</div></noscript>
+    <div id="langkah1">
+      <div class="logo">K</div>
+      <h1>Masuk</h1>
+      <p>Lanjutkan ke Komunitas Kita</p>
+      <div class="kolom">
+        <input type="email" id="inEmail" placeholder=" " autocomplete="email" inputmode="email">
+        <label for="inEmail">Email</label>
+      </div>
+      <div class="galat" id="galatEmail"></div>
+      <div class="info">Mode contoh: login belum tersambung ke Google sungguhan, jadi siapa pun bisa mengetik email apa saja. Login Google asli menyusul lewat Firebase.</div>
+      <div class="aksi">
+        <button class="teksBtn" id="btnBuat" type="button">Buat akun</button>
+        <button class="isiBtn" id="btnBerikut" type="button">Berikutnya</button>
+      </div>
+    </div>
+    <div id="langkah2" class="hidden">
+      <div class="logo">K</div>
+      <h1 id="judul2">Selamat datang</h1>
+      <div class="chip"><div class="avatar" id="chipHuruf"></div><span id="chipEmail"></span></div>
+      <div class="kolom" id="kolomNama">
+        <input type="text" id="inNama" placeholder=" " maxlength="30" autocomplete="nickname">
+        <label for="inNama">Nama panggilan</label>
+      </div>
+      <div class="aksi">
+        <button class="teksBtn" id="btnKembali" type="button">Kembali</button>
+        <button class="isiBtn" id="btnMasuk" type="button">Masuk</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HALAMAN UTAMA -->
+<div id="app" class="hidden">
+  <header>
+    <h1>Board Utama</h1>
+    <button class="bulat" id="btnKomunitas" title="Komunitas">👥</button>
+    <button class="avatar" id="btnAkun" title="Akun"></button>
+  </header>
+  <div id="board">
+    <div class="post"><h3 id="sapa">Selamat datang</h3><p>Ini kerangka Board Utama. Isi board kita pasang setelah kerangka komunitas beres.</p></div>
+    <div class="post"><h3>Pengumuman (contoh)</h3><p>Nanti admin komunitas bisa menaruh pengumuman di sini.</p></div>
+  </div>
+</div>
+
+<!-- MENU GESER AKUN -->
+<div id="lapisan"></div>
+<aside id="laci">
+  <div class="laciAtas">
+    <div class="avatar" id="avBesar"></div>
+    <div><b id="namaBesar"></b><small id="emailBesar"></small></div>
+    <button class="tutup" id="btnTutup">✕</button>
+  </div>
+
+  <div class="bagian">
+    <h3>Akun Anda</h3>
+    <button class="kecil" id="btnFoto">Ganti foto profil</button>
+    <input type="file" id="fileFoto" accept="image/*" hidden>
+    <label for="inNick">Nickname</label>
+    <input type="text" id="inNick" maxlength="30">
+    <label for="inNegara">Negara</label>
+    <select id="inNegara"></select>
+    <label for="inTentang" style="display:flex;justify-content:space-between;align-items:center">How about me <button class="kecil" id="btnTentangPenuh" type="button">⛶ Layar penuh</button></label>
+    <textarea id="inTentang" maxlength="500" placeholder="Ceritakan tentang dirimu"></textarea>
+    <button class="btn utama" id="btnSimpan">Simpan</button>
+  </div>
+
+  <div class="bagian">
+    <h3>Akun saya</h3>
+    <div id="daftarAkun"></div>
+    <button class="kecil" id="btnTambahAkun" style="margin-top:8px">＋ Tambah akun (email sama)</button>
+    <div id="barisTambah" class="hidden">
+      <input type="text" id="inNickBaru" maxlength="30" placeholder="Nickname akun baru">
+      <button class="kecil" id="btnBuatAkun">Buat</button>
+    </div>
+  </div>
+
+  <div class="bagian">
+    <h3>Status <button class="kecil" id="btnStatusPenuh" type="button">⛶ Layar penuh</button></h3>
+    <div id="daftarStatus"></div>
+    <p class="catatan">Status hanya bisa diberikan admin komunitas. Isi di atas hanya contoh tampilan.</p>
+  </div>
+
+  <div class="bagian"><button class="btn" id="btnKeluar">Keluar</button></div>
+</aside>
+
+<!-- PANEL: DAFTAR KOMUNITAS -->
+<section class="panel" id="pKomunitas">
+  <header>
+    <button class="bulat" id="btnKomKembali" type="button">←</button>
+    <h1>Komunitas</h1>
+  </header>
+  <div class="isiPanel" id="daftarKom"></div>
+</section>
+
+<!-- PANEL: ISI SATU KOMUNITAS -->
+<section class="panel" id="pDetail">
+  <header>
+    <button class="bulat" id="btnDetKembali" type="button">←</button>
+    <div class="avatar" id="detAv"></div>
+    <h1 id="detNama"></h1>
+  </header>
+  <div class="detInfo" id="detInfo"></div>
+  <div class="tab">
+    <button type="button" id="tabPost" class="aktif">Postingan</button>
+    <button type="button" id="tabChat">Grup Chat</button>
+  </div>
+  <div class="isiPanel" id="isiPost"></div>
+  <div class="chatWrap hidden" id="isiChat">
+    <div id="pesanChat"></div>
+    <form id="formChat">
+      <input type="text" id="inChat" placeholder="Tulis pesan" maxlength="500" autocomplete="off">
+      <button class="isiBtn" type="submit">Kirim</button>
+    </form>
+  </div>
+</section>
+
+<!-- LAYAR PENUH -->
+<div id="penuh" class="hidden">
+  <header><h1 id="penuhJudul"></h1><button class="bulat" id="btnPenuhTutup">✕</button></header>
+  <div id="penuhIsi"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const NEGARA = ['Indonesia','Malaysia','Singapura','Brunei','Thailand','Filipina','Vietnam','Timor Leste','Jepang','Korea Selatan','China','India','Pakistan','Bangladesh','Arab Saudi','Uni Emirat Arab','Qatar','Turki','Mesir','Australia','Selandia Baru','Inggris','Irlandia','Belanda','Jerman','Prancis','Spanyol','Italia','Portugal','Swiss','Swedia','Norwegia','Rusia','Ukraina','Amerika Serikat','Kanada','Meksiko','Brasil','Argentina','Afrika Selatan','Nigeria','Kenya','Maroko','Lainnya'];
+  const WARNA = ['#075e54','#1565c0','#6a1b9a','#c62828','#ef6c00','#2e7d32'];
+
+  // Komunitas contoh (nanti diganti data asli dari database)
+  const KOMUNITAS = [
+    { id: 'k1', nama: 'Komunitas Contoh 1', warna: '#1565c0', info: 'Info komunitas akan diisi nanti.' },
+    { id: 'k2', nama: 'Komunitas Contoh 2', warna: '#6a1b9a', info: 'Info komunitas akan diisi nanti.' },
+    { id: 'k3', nama: 'Komunitas Contoh 3', warna: '#ef6c00', info: 'Info komunitas akan diisi nanti.' }
+  ];
+
+  let db = {};
+  try { db = JSON.parse(localStorage.getItem('kk_users') || '{}') || {}; } catch (e) { db = {}; }
+  let chat = {};
+  try { chat = JSON.parse(localStorage.getItem('kk_chat') || '{}') || {}; } catch (e) { chat = {}; }
+  let email = null;
+  try { email = localStorage.getItem('kk_session'); } catch (e) {}
+  if (email && !db[email]) email = null;
+
+  function simpan() {
+    try { localStorage.setItem('kk_users', JSON.stringify(db)); }
+    catch (e) { toast('Penyimpanan penuh, pakai foto yang lebih kecil'); }
+  }
+  function simpanChat() {
+    try { localStorage.setItem('kk_chat', JSON.stringify(chat)); }
+    catch (e) { toast('Penyimpanan penuh'); }
+  }
+  function toast(t) {
+    const el = $('toast');
+    el.textContent = t;
+    el.classList.add('tampil');
+    clearTimeout(toast.w);
+    toast.w = setTimeout(() => el.classList.remove('tampil'), 2300);
+  }
+  function user() { return db[email]; }
+  function aktif() {
+    const u = user();
+    return u.profiles.find(p => p.id === u.aktif) || u.profiles[0];
+  }
+  function gambar(el, p) {
+    if (p.avatar) {
+      el.style.backgroundImage = 'url("' + p.avatar + '")';
+      el.textContent = '';
+    } else {
+      el.style.backgroundImage = '';
+      el.style.backgroundColor = p.warna || WARNA[p.id % WARNA.length];
+      el.textContent = (p.nick || p.nama || '?').charAt(0).toUpperCase();
+    }
+  }
+
+  // ===== Lapisan (menu, panel, layar penuh) + tombol Kembali HP =====
+  const LAPIS = {
+    laci:   { tampil() { $('lapisan').classList.add('buka'); $('laci').classList.add('buka'); },
+              sembunyi() { $('lapisan').classList.remove('buka'); $('laci').classList.remove('buka'); } },
+    daftar: { tampil() { $('pKomunitas').classList.add('buka'); },
+              sembunyi() { $('pKomunitas').classList.remove('buka'); } },
+    detail: { tampil() { $('pDetail').classList.add('buka'); },
+              sembunyi() { $('pDetail').classList.remove('buka'); } },
+    penuh:  { tampil() { $('penuh').classList.remove('hidden'); },
+              sembunyi() { $('penuh').classList.add('hidden'); } }
+  };
+  let lapis = [];
+  let riwayatOK = true;
+  function buka(n) {
+    if (lapis.indexOf(n) >= 0) return;
+    LAPIS[n].tampil();
+    lapis.push(n);
+    if (riwayatOK) { try { history.pushState({ l: lapis.length }, ''); } catch (e) { riwayatOK = false; } }
+  }
+  function tutupTeratas() {
+    const n = lapis.pop();
+    if (n) LAPIS[n].sembunyi();
+  }
+  function kembali() {
+    if (!lapis.length) return;
+    const jumlah = lapis.length;
+    if (riwayatOK) {
+      try { history.back(); } catch (e) { riwayatOK = false; }
+      setTimeout(() => { if (lapis.length === jumlah) tutupTeratas(); }, 350);
+    } else {
+      tutupTeratas();
+    }
+  }
+  function tutupSemua() {
+    const jumlah = lapis.length;
+    while (lapis.length) tutupTeratas();
+    if (jumlah && riwayatOK) { try { history.go(-jumlah); } catch (e) {} }
+  }
+  window.addEventListener('popstate', () => { if (lapis.length) tutupTeratas(); });
+
+  // Isi pilihan negara
+  NEGARA.forEach(n => {
+    const o = document.createElement('option');
+    o.value = n; o.textContent = n;
+    $('inNegara').append(o);
+  });
+
+  // ===== Login (2 langkah) =====
+  let sementara = '';
+  function emailValid(v) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v); }
+  function galat(t) {
+    $('galatEmail').textContent = t;
+    $('galatEmail').style.display = t ? 'block' : 'none';
+    $('inEmail').classList.toggle('salah', !!t);
+  }
+  function ulangLogin() {
+    sementara = '';
+    galat('');
+    $('inNama').value = '';
+    $('langkah2').classList.add('hidden');
+    $('langkah1').classList.remove('hidden');
+  }
+  function lanjut(baru) {
+    const e = $('inEmail').value.trim().toLowerCase();
+    if (!emailValid(e)) { galat('Masukkan email yang valid'); return; }
+    if (baru && db[e]) { galat('Email ini sudah terdaftar. Tekan Berikutnya.'); return; }
+    galat('');
+    sementara = e;
+    const ada = !!db[e];
+    $('chipEmail').textContent = e;
+    $('chipHuruf').textContent = e.charAt(0).toUpperCase();
+    $('judul2').textContent = ada ? 'Selamat datang kembali' : 'Buat akun';
+    $('kolomNama').classList.toggle('hidden', ada);
+    $('langkah1').classList.add('hidden');
+    $('langkah2').classList.remove('hidden');
+    if (!ada) $('inNama').focus();
+  }
+  function selesai() {
+    const e = sementara;
+    if (!e) return;
+    if (!db[e]) {
+      const nama = $('inNama').value.trim();
+      if (!nama) { toast('Isi nama panggilan dulu'); return; }
+      const id = Date.now();
+      db[e] = { aktif: id, profiles: [{ id: id, nick: nama, country: 'Indonesia', about: '', avatar: '', status: ['Admin Komunitas (contoh)', 'Anggota Resmi (contoh)'] }] };
+      simpan();
+    }
+    email = e;
+    try { localStorage.setItem('kk_session', e); } catch (x) {}
+    $('inEmail').value = '';
+    ulangLogin();
+    tampil();
+  }
+  $('btnBerikut').onclick = () => lanjut(false);
+  $('btnBuat').onclick = () => lanjut(true);
+  $('btnKembali').onclick = ulangLogin;
+  $('btnMasuk').onclick = selesai;
+  $('inEmail').addEventListener('keydown', e => { if (e.key === 'Enter') lanjut(false); });
+  $('inEmail').addEventListener('input', () => galat(''));
+  $('inNama').addEventListener('keydown', e => { if (e.key === 'Enter') selesai(); });
+
+  $('btnKeluar').onclick = () => {
+    try { localStorage.removeItem('kk_session'); } catch (e) {}
+    email = null;
+    tutupSemua();
+    ulangLogin();
+    tampil();
+  };
+
+  function tampil() {
+    $('login').classList.toggle('hidden', !!email);
+    $('app').classList.toggle('hidden', !email);
+    if (email) render();
+  }
+
+  // ===== Tampilan data =====
+  function isiStatus(wadah, p) {
+    wadah.replaceChildren();
+    const daftar = p.status || [];
+    if (!daftar.length) {
+      const t = document.createElement('p');
+      t.className = 'kosong';
+      t.textContent = 'Belum ada status dari admin.';
+      wadah.append(t);
+      return;
+    }
+    daftar.forEach((s, i) => {
+      const d = document.createElement('div');
+      d.className = 'bar';
+      d.style.background = WARNA[i % WARNA.length];
+      d.textContent = s;
+      wadah.append(d);
+    });
+  }
+
+  function render() {
+    const u = user(), p = aktif();
+    gambar($('btnAkun'), p);
+    gambar($('avBesar'), p);
+    $('namaBesar').textContent = p.nick;
+    $('emailBesar').textContent = email;
+    $('sapa').textContent = 'Halo, ' + p.nick;
+    $('inNick').value = p.nick;
+    $('inNegara').value = p.country;
+    $('inTentang').value = p.about;
+
+    const l = $('daftarAkun');
+    l.replaceChildren();
+    u.profiles.forEach(q => {
+      const b = document.createElement('button');
+      b.className = 'akunItem' + (q.id === p.id ? ' aktif' : '');
+      const a = document.createElement('div');
+      a.className = 'avatar';
+      gambar(a, q);
+      const s = document.createElement('span');
+      s.textContent = q.nick + (q.id === p.id ? ' ✓' : '');
+      b.append(a, s);
+      b.onclick = () => { u.aktif = q.id; simpan(); render(); toast('Beralih ke ' + q.nick); };
+      l.append(b);
+    });
+
+    isiStatus($('daftarStatus'), p);
+  }
+
+  // ===== Menu geser akun =====
+  $('btnAkun').onclick = () => buka('laci');
+  $('lapisan').onclick = kembali;
+  $('btnTutup').onclick = kembali;
+
+  // ===== Edit akun =====
+  $('btnSimpan').onclick = () => {
+    const p = aktif();
+    const nick = $('inNick').value.trim();
+    if (!nick) { toast('Nickname tidak boleh kosong'); return; }
+    p.nick = nick;
+    p.country = $('inNegara').value;
+    p.about = $('inTentang').value;
+    simpan();
+    render();
+    toast('Tersimpan');
+  };
+
+  $('btnFoto').onclick = () => $('fileFoto').click();
+  $('fileFoto').addEventListener('change', () => {
+    const f = $('fileFoto').files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 160;
+        const m = Math.min(im.width, im.height);
+        c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, 160, 160);
+        aktif().avatar = c.toDataURL('image/jpeg', 0.8);
+        simpan();
+        render();
+        toast('Foto profil diganti');
+      };
+      im.onerror = () => toast('Gambar tidak bisa dibaca');
+      im.src = r.result;
+    };
+    r.readAsDataURL(f);
+    $('fileFoto').value = '';
+  });
+
+  // ===== Tambah akun (email sama) =====
+  $('btnTambahAkun').onclick = () => {
+    $('barisTambah').classList.toggle('hidden');
+    $('inNickBaru').focus();
+  };
+  $('btnBuatAkun').onclick = () => {
+    const nick = $('inNickBaru').value.trim();
+    if (!nick) { toast('Isi nickname akun baru'); return; }
+    const u = user();
+    const id = Date.now();
+    u.profiles.push({ id: id, nick: nick, country: 'Indonesia', about: '', avatar: '', status: [] });
+    u.aktif = id;
+    simpan();
+    $('inNickBaru').value = '';
+    $('barisTambah').classList.add('hidden');
+    render();
+    toast('Akun ' + nick + ' dibuat');
+  };
+
+  // ===== Layar penuh =====
+  function bukaPenuh(judul, isi) {
+    $('penuhJudul').textContent = judul;
+    $('penuhIsi').replaceChildren(isi);
+    buka('penuh');
+  }
+  $('btnPenuhTutup').onclick = kembali;
+  $('btnTentangPenuh').onclick = () => {
+    const t = document.createElement('span');
+    t.textContent = $('inTentang').value.trim() || 'Belum diisi.';
+    bukaPenuh('How about me', t);
+  };
+  $('btnStatusPenuh').onclick = () => {
+    const w = document.createElement('div');
+    isiStatus(w, aktif());
+    bukaPenuh('Status', w);
+  };
+
+  // ===== Komunitas =====
+  let komSekarang = null;
+
+  $('btnKomunitas').onclick = () => {
+    const w = $('daftarKom');
+    w.replaceChildren();
+    KOMUNITAS.forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'komItem';
+      const a = document.createElement('div');
+      a.className = 'avatar';
+      gambar(a, k);
+      const teks = document.createElement('div');
+      const n = document.createElement('b');
+      n.textContent = k.nama;
+      const i = document.createElement('small');
+      i.textContent = k.info;
+      teks.append(n, i);
+      b.append(a, teks);
+      b.onclick = () => bukaKomunitas(k);
+      w.append(b);
+    });
+    buka('daftar');
+  };
+  $('btnKomKembali').onclick = kembali;
+  $('btnDetKembali').onclick = kembali;
+
+  function bukaKomunitas(k) {
+    komSekarang = k;
+    gambar($('detAv'), k);
+    $('detNama').textContent = k.nama;
+    $('detInfo').textContent = k.info;
+    isiPostingan(k);
+    pilihTab('post');
+    buka('detail');
+  }
+
+  function isiPostingan(k) {
+    const w = $('isiPost');
+    w.replaceChildren();
+    for (let i = 1; i <= 3; i++) {
+      const d = document.createElement('div');
+      d.className = 'post';
+      const h = document.createElement('h3');
+      h.textContent = 'Postingan contoh ' + i + ' - ' + k.nama;
+      const p = document.createElement('p');
+      p.textContent = 'Isi postingan akan tampil di sini, sama seperti Board Utama.';
+      d.append(h, p);
+      w.append(d);
+    }
+  }
+
+  function pilihTab(t) {
+    const post = t === 'post';
+    $('tabPost').classList.toggle('aktif', post);
+    $('tabChat').classList.toggle('aktif', !post);
+    $('isiPost').classList.toggle('hidden', !post);
+    $('isiChat').classList.toggle('hidden', post);
+    if (!post) renderChat();
+  }
+  $('tabPost').onclick = () => pilihTab('post');
+  $('tabChat').onclick = () => pilihTab('chat');
+
+  function jam(w) {
+    try { return new Date(w).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return ''; }
+  }
+
+  function renderChat() {
+    if (!komSekarang) return;
+    const w = $('pesanChat');
+    w.replaceChildren();
+    let daftar = chat[komSekarang.id] || [];
+    if (!daftar.length) {
+      daftar = [{ e: '-', p: 0, n: 'Admin (contoh)', t: 'Selamat datang di grup ' + komSekarang.nama + '. Pesan contoh ini hanya tampilan.', w: 0 }];
+    }
+    const p = aktif();
+    daftar.forEach(m => {
+      const saya = m.e === email && m.p === p.id;
+      const g = document.createElement('div');
+      g.className = 'gel' + (saya ? ' aku' : '');
+      if (!saya) {
+        const s = document.createElement('span');
+        s.className = 'pengirim';
+        s.textContent = m.n;
+        g.append(s);
+      }
+      g.append(document.createTextNode(m.t));
+      if (m.w) {
+        const j = document.createElement('span');
+        j.className = 'jam';
+        j.textContent = jam(m.w);
+        g.append(j);
+      }
+      w.append(g);
+    });
+    w.scrollTop = w.scrollHeight;
+  }
+
+  $('formChat').addEventListener('submit', e => {
+    e.preventDefault();
+    const t = $('inChat').value.trim();
+    if (!t || !komSekarang) return;
+    const p = aktif();
+    const arr = chat[komSekarang.id] || (chat[komSekarang.id] = []);
+    arr.push({ e: email, p: p.id, n: p.nick, t: t, w: Date.now() });
+    if (arr.length > 200) arr.splice(0, arr.length - 200);
+    simpanChat();
+    $('inChat').value = '';
+    renderChat();
+  });
+
+  // Postingan contoh Board Utama supaya scroll bisa dicoba (boleh dihapus nanti)
+  for (let i = 1; i <= 10; i++) {
+    const d = document.createElement('div');
+    d.className = 'post';
+    const h = document.createElement('h3');
+    h.textContent = 'Postingan contoh ' + i;
+    const p = document.createElement('p');
+    p.textContent = 'Teks contoh untuk mencoba geser layar dengan cepat.';
+    d.append(h, p);
+    $('board').append(d);
+  }
+
+  tampil();
+})();
+</script>
+</body>
+</html>
